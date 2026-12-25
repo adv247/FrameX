@@ -2,19 +2,17 @@
 name = "framex"
 version = "0.4.0"
 edition = "2021"
-build = "build.rs"
 
 [dependencies]
 miniz_oxide = "0.8"
+jpeg-encoder = "0.6"
+windows = { version = "0.58", features = ["Media_Ocr", "Graphics_Imaging", "Storage_Streams", "Globalization", "Foundation", "Win32_System_WinRT"] }
 windows-sys = { version = "0.59", features = [
   "Win32_Foundation", "Win32_Security", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
   "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Memory",
   "Win32_System_Registry", "Win32_System_Threading",
-  "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell" ] }
-
-[build-dependencies]
-miniz_oxide = "0.8"
-winresource = "0.1"
+  "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell",
+  "Win32_UI_Controls", "Win32_UI_Controls_Dialogs" ] }
 
 [profile.release]
 opt-level = "z"
