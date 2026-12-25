@@ -2,6 +2,7 @@
 use std::ffi::c_void;
 use std::mem::{size_of, zeroed};
 use std::ptr::{copy_nonoverlapping, null, null_mut};
+use windows_sys::core::PCWSTR;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Dwm::DwmGetWindowAttribute;
 use windows_sys::Win32::Graphics::Gdi::*;
@@ -20,6 +21,7 @@ const NB: i32 = 15;
 const TW: i32 = BW * NB + 8;
 const TH: i32 = BH * 2 + 12;
 const X0: i32 = 234;
+const BMP_OBJ: u32 = 7;
 const WID: [i32; 3] = [2, 4, 6];
 const LABELS: [&str; 15] = ["1 Chọn", "2 Bút", "3 Đường", "4 Mũi tên", "5 Khung", "6 Elip", "7 Dạ quang", "8 Chữ", "9 Số", "0 Mờ", "Undo", "Redo", "Copy", "Lưu", "Đóng"];
 const fn rgb(r: u8, g: u8, b: u8) -> u32 { r as u32 | (g as u32) << 8 | (b as u32) << 16 }
@@ -113,7 +115,7 @@ unsafe fn mem_dc(sc: HDC, wd: i32, ht: i32) -> HDC {
 }
 unsafe fn free_dc(d: HDC) {
     if d.is_null() { return; }
-    let bm = GetCurrentObject(d, OBJ_BITMAP);
+    let bm = GetCurrentObject(d, BMP_OBJ);
     DeleteDC(d);
     DeleteObject(bm);
 }
@@ -222,7 +224,7 @@ unsafe fn draw(h: HDC, s: &Shape, ox: i32, oy: i32, base: HDC, caret: bool) {
             let tmp = mem_dc(base, sw, sh);
             SetStretchBltMode(tmp, HALFTONE as _);
             StretchBlt(tmp, 0, 0, sw, sh, base, l - ox, t - oy, bw, bh, SRCCOPY);
-            SetStretchBltMode(h, COLORONCOLR as _);
+            SetStretchBltMode(h, COLORONCOLOR as _);
             StretchBlt(h, l, t, bw, bh, tmp, 0, 0, sw, sh, SRCCOPY);
             free_dc(tmp);
         }
@@ -370,7 +372,7 @@ unsafe fn render(a: &App) -> (i32, i32, Vec<u8>) {
     bi.bmiHeader.biPlanes = 1;
     bi.bmiHeader.biBitCount = 32;
     let mut px = vec![0u8; (wd * ht * 4) as usize];
-    GetDIBits(d, GetCurrentObject(d, OBJ_BITMAP), 0, ht as u32, px.as_mut_ptr() as _, &mut bi, DIB_RGB_COLORS);
+    GetDIBits(d, GetCurrentObject(d, BMP_OBJ), 0, ht as u32, px.as_mut_ptr() as _, &mut bi, DIB_RGB_COLORS);
     free_dc(d);
     (wd, ht, px)
 }
@@ -690,9 +692,11 @@ unsafe fn mv(a: &mut App, x: i32, y: i32) {
     } else if a.moving {
         let (dx, dy) = (x - a.mx, y - a.my);
         a.mx = x; a.my = y;
-        if let Some(s) = a.selsh.and_then(|i| a.shapes.get_mut(i)) {
-            s.x1 += dx; s.x2 += dx; s.y1 += dy; s.y2 += dy;
-            for p in s.pts.iter_mut() { p.0 += dx; p.1 += dy; }
+        if let Some(i) = a.selsh {
+            if let Some(s) = a.shapes.get_mut(i) {
+                s.x1 += dx; s.x2 += dx; s.y1 += dy; s.y2 += dy;
+                for p in s.pts.iter_mut() { p.0 += dx; p.1 += dy; }
+            }
         }
         inval(a);
     } else if a.drawing {
