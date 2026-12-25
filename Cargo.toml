@@ -1,7 +1,8 @@
 [package]
 name = "framex"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
+build = "build.rs"
 
 [dependencies]
 miniz_oxide = "0.8"
@@ -10,6 +11,10 @@ windows-sys = { version = "0.59", features = [
   "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Memory",
   "Win32_System_Registry", "Win32_System_Threading",
   "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell" ] }
+
+[build-dependencies]
+miniz_oxide = "0.8"
+winresource = "0.1"
 
 [profile.release]
 opt-level = "z"
